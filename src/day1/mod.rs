@@ -5,7 +5,7 @@ use aoc_runner_derive::aoc;
 type Output = u64;
 
 #[aoc(day1, part1)]
-fn part1(input: &str) -> Output {
+pub fn part1(input: &str) -> Output {
     let mut counts = HashMap::with_capacity(1000);
 
     for line in input.lines() {
@@ -26,7 +26,7 @@ fn part1(input: &str) -> Output {
 }
 
 #[aoc(day1, part2)]
-fn part2(input: &str) -> Output {
+pub fn part2(input: &str) -> Output {
     let mut counts = HashMap::with_capacity(1000);
 
     for line in input.lines() {
