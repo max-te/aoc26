@@ -21,7 +21,7 @@ aoc-runner-derive = "0.3.0"
 num-traits = "0.2.19"
 # pathfinding = "4.14.0"
 # petgraph = "0.8.3"
-# rustc-hash = "2.1.1"
+rustc-hash = "2.1.1"
 # smallvec = "1.15.1"
 
 [dev-dependencies]
