@@ -3,7 +3,7 @@ name: CodSpeed
 on:
   push:
     branches:
-      - "main" # or "master"
+      - "main"
   pull_request:
   # `workflow_dispatch` allows CodSpeed to trigger backtest
   # performance analysis in order to generate initial data.
@@ -25,11 +25,11 @@ jobs:
         run: |
           echo "::set-output name=date::$(date +'%Y-%m-%d')"
           echo "::set-output name=yesterday::$(date -d yesterday +'%Y-%m-%d')"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup rust toolchain, cache and cargo-codspeed binary
         uses: moonrepo/setup-rust@v1
         with:
-          channel: stable
+          channel: nightly-2026-11-24
           cache-target: release
           bins: cargo-codspeed
 
@@ -45,14 +45,14 @@ jobs:
         run: cargo codspeed build --bench codspeed
 
       - name: Cache the puzzle inputs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: input
           key: aoc-input-${{ steps.date.outputs.date }}
           restore-keys: |
             aoc-input-${{ steps.date.outputs.yesterday }}
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@v4
+        uses: CodSpeedHQ/action@v5
         with:
           mode: simulation
           run: cargo codspeed run --bench codspeed
