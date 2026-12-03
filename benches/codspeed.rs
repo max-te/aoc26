@@ -64,7 +64,7 @@ macro_rules! benchmark_days {
     };
 }
 
-benchmark_days!(1);
+benchmark_days!(1, 2);
 
 fn main() {
     divan::main();
