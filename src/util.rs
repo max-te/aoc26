@@ -30,7 +30,7 @@ pub fn parse_initial_digits<
     (res, len)
 }
 
-#[cfg(test)]
+#[test]
 fn test_parse_digits() {
     let (num, len) = parse_initial_digits::<i64>(b"-1234122123A");
     assert_eq!(num, -1234122123);
