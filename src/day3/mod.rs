@@ -1,5 +1,3 @@
-use rustc_hash::FxHashSet;
-
 use aoc_runner_derive::aoc;
 
 type Output = usize;
@@ -12,7 +10,11 @@ pub fn part1(input: &str) -> Output {
         .iter()
         .position(|x| *x == b'\n')
         .expect("input should have newline");
-    let get_at = |line: usize, col: usize| input[col + line * (col_count + 1)] == b'#';
+    macro_rules! get_at {
+        ($line:expr, $col:expr) => {
+            (input[($col) + ($line) as usize * (col_count + 1)] == b'#')
+        };
+    }
 
     let mut squares = 0;
     let mut line = 0;
@@ -38,10 +40,14 @@ pub fn part1(input: &str) -> Output {
             eprintln!("{left}---{col} ({size})");
             if size <= line {
                 #[cfg(debug_assertions)]
-                eprintln!("TL: {}:{left} {:?}", line - size, get_at(line - size, left));
+                eprintln!(
+                    "TL: {}:{left} {:?}",
+                    line - size,
+                    get_at!(line - size, left)
+                );
                 #[cfg(debug_assertions)]
-                eprintln!("TR: {}:{col} {:?}", line - size, get_at(line - size, col));
-                if get_at(line - size, left) && get_at(line - size, col) {
+                eprintln!("TR: {}:{col} {:?}", line - size, get_at!(line - size, col));
+                if get_at!(line - size, left) && get_at!(line - size, col) {
                     squares += 1;
                 }
             }
@@ -64,9 +70,12 @@ pub fn part2(input: &str) -> Output {
         .position(|x| *x == b'\n')
         .expect("input should have newline");
     let mut cols_to_lines: Vec<Vec<usize>> = Vec::with_capacity(col_count);
-    #[cfg(debug_assertions)]
-    eprintln!("==== {col_count} ====");
-    let get_at = |line: usize, col: usize| input[col + line * (col_count + 1)] == b'#';
+
+    macro_rules! get_at {
+        ($line:expr, $col:expr) => {
+            (input[($col) + ($line) * (col_count + 1)] == b'#')
+        };
+    }
 
     for i in 0..col_count {
         cols_to_lines.insert(i, Vec::new());
@@ -98,7 +107,7 @@ pub fn part2(input: &str) -> Output {
                 if top_col >= col_count {
                     continue;
                 };
-                if !get_at(top_line, top_col) {
+                if !get_at!(top_line, top_col) {
                     continue;
                 }
 
@@ -107,7 +116,7 @@ pub fn part2(input: &str) -> Output {
                 if right_col >= col_count {
                     continue;
                 }
-                if !get_at(right_line, right_col) {
+                if !get_at!(right_line, right_col) {
                     continue;
                 }
 
