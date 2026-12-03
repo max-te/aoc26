@@ -1,4 +1,3 @@
-use rustc_hash::FxHashMap;
 use rustc_hash::FxHashSet;
 
 use aoc_runner_derive::aoc;
@@ -60,11 +59,11 @@ pub fn part2(input: &str) -> Output {
     let mut squares = 0;
     let input = input.as_bytes();
 
-    let mut cols_to_lines: FxHashMap<usize, FxHashSet<usize>> = FxHashMap::default();
     let col_count = input
         .iter()
         .position(|x| *x == b'\n')
         .expect("input should have newline");
+    let mut cols_to_lines: Vec<FxHashSet<usize>> = Vec::with_capacity(col_count);
     #[cfg(debug_assertions)]
     eprintln!("==== {col_count} ====");
     let get_at = |line: usize, col: usize| input[col + line * (col_count + 1)] == b'#';
@@ -87,7 +86,7 @@ pub fn part2(input: &str) -> Output {
         }
 
         for left_col in 0..col {
-            for &left_line in cols_to_lines.get(&left_col).unwrap() {
+            for (left_col, &left_line) in cols_to_lines[left_col].iter().enumerate() {
                 let dx = col - left_col;
                 let dy = line - left_line;
 
@@ -116,7 +115,7 @@ pub fn part2(input: &str) -> Output {
             }
         }
 
-        cols_to_lines.get_mut(&col).unwrap().insert(line);
+        cols_to_lines[col].insert(line);
         col += 1;
     }
 
