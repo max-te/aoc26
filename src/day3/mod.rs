@@ -73,7 +73,7 @@ pub fn part2(input: &str) -> Output {
 
     macro_rules! get_at {
         ($line:expr, $col:expr) => {
-            (input[($col) + ($line) * (col_count + 1)] == b'#')
+            (*input.get_unchecked(($col) + ($line) * (col_count + 1)) == b'#')
         };
     }
 
@@ -94,33 +94,34 @@ pub fn part2(input: &str) -> Output {
             continue;
         }
 
-        for (left_col, left_lines) in cols_to_lines.iter().enumerate().take(col) {
+        for (left_col, left_lines) in cols_to_lines
+            .iter()
+            .enumerate()
+            .take(col)
+            .skip(col.saturating_sub(line))
+        {
             for &left_line in left_lines.iter() {
                 let dx = col - left_col;
-                let dy = line - left_line;
-
-                if dx > left_line || dx > line {
+                if dx > left_line {
                     continue;
                 }
+
+                let dy = line - left_line;
+
                 let top_line = left_line - dx;
                 let top_col = left_col + dy;
                 if top_col >= col_count {
                     continue;
                 };
-                if !get_at!(top_line, top_col) {
-                    continue;
-                }
 
                 let right_line = line - dx;
                 let right_col = col + dy;
                 if right_col >= col_count {
                     continue;
                 }
-                if !get_at!(right_line, right_col) {
-                    continue;
+                if unsafe { get_at!(top_line, top_col) && get_at!(right_line, right_col) } {
+                    squares += 1;
                 }
-
-                squares += 1;
             }
         }
 
