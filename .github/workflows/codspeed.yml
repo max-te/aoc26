@@ -23,8 +23,8 @@ jobs:
       - name: Get current date
         id: date
         run: |
-          echo "::set-output name=date::$(date +'%Y-%m-%d')"
-          echo "::set-output name=yesterday::$(date -d yesterday +'%Y-%m-%d')"
+          echo "date=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+          echo "yesterday=$(date -d yesterday +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
       - name: Setup rust toolchain, cache and cargo-codspeed binary
         uses: moonrepo/setup-rust@v1
