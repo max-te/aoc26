@@ -91,25 +91,19 @@ pub fn part2(input: &str) -> Output {
                 let dx = col - left_col;
                 let dy = line - left_line;
 
-                #[cfg(debug_assertions)]
-                eprintln!("B {line}:{col} L {left_line}:{left_col} DELTA {dx}:{dy}");
-                let Some(top_line) = left_line.checked_sub(dx) else {
+                if dx > left_line || dx > line {
                     continue;
-                };
+                }
+                let top_line = left_line - dx;
                 let top_col = left_col + dy;
                 if top_col >= col_count {
                     continue;
                 };
-                #[cfg(debug_assertions)]
-                eprintln!("B {line}:{col} L {left_line}:{left_col} T {top_line}:{top_col}");
                 if !get_at(top_line, top_col) {
                     continue;
                 }
 
-                let Some(right_line) = line.checked_sub(dx) else {
-                    continue;
-                };
-
+                let right_line = line - dx;
                 let right_col = col + dy;
                 if right_col >= col_count {
                     continue;
@@ -117,8 +111,6 @@ pub fn part2(input: &str) -> Output {
                 if !get_at(right_line, right_col) {
                     continue;
                 }
-                #[cfg(debug_assertions)]
-                eprintln!("Found");
 
                 squares += 1;
             }
