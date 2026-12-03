@@ -2,6 +2,7 @@ use aoc_runner_derive::aoc;
 
 type Output = u64;
 
+#[inline(always)]
 fn encode_color(char: u8) -> Option<u8> {
     match char {
         b'r' => Some(0),
@@ -27,6 +28,7 @@ fn decode_color(color: u8) -> char {
     }
 }
 
+#[inline(always)]
 fn travel_cost(start: u8, target: u8) -> Output {
     (if target <= start {
         6 - start + target
