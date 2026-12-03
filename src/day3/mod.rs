@@ -63,13 +63,13 @@ pub fn part2(input: &str) -> Output {
         .iter()
         .position(|x| *x == b'\n')
         .expect("input should have newline");
-    let mut cols_to_lines: Vec<FxHashSet<usize>> = Vec::with_capacity(col_count);
+    let mut cols_to_lines: Vec<Vec<usize>> = Vec::with_capacity(col_count);
     #[cfg(debug_assertions)]
     eprintln!("==== {col_count} ====");
     let get_at = |line: usize, col: usize| input[col + line * (col_count + 1)] == b'#';
 
     for i in 0..col_count {
-        cols_to_lines.insert(i, FxHashSet::default());
+        cols_to_lines.insert(i, Vec::new());
     }
     let mut line = 0;
     let mut col = 0;
@@ -115,7 +115,7 @@ pub fn part2(input: &str) -> Output {
             }
         }
 
-        cols_to_lines[col].insert(line);
+        cols_to_lines[col].push(line);
         col += 1;
     }
 
