@@ -85,8 +85,8 @@ pub fn part2(input: &str) -> Output {
             continue;
         }
 
-        for left_col in 0..col {
-            for (left_col, &left_line) in cols_to_lines[left_col].iter().enumerate() {
+        for (left_col, left_lines) in cols_to_lines.iter().enumerate().take(col) {
+            for &left_line in left_lines.iter() {
                 let dx = col - left_col;
                 let dy = line - left_line;
 
