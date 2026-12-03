@@ -1,4 +1,5 @@
-use std::collections::{HashMap, HashSet};
+use rustc_hash::FxHashMap;
+use rustc_hash::FxHashSet;
 
 use aoc_runner_derive::aoc;
 
@@ -59,7 +60,7 @@ pub fn part2(input: &str) -> Output {
     let mut squares = 0;
     let input = input.as_bytes();
 
-    let mut cols_to_lines: HashMap<usize, HashSet<usize>> = HashMap::new();
+    let mut cols_to_lines: FxHashMap<usize, FxHashSet<usize>> = FxHashMap::default();
     let col_count = input
         .iter()
         .position(|x| *x == b'\n')
@@ -69,7 +70,7 @@ pub fn part2(input: &str) -> Output {
     let get_at = |line: usize, col: usize| input[col + line * (col_count + 1)] == b'#';
 
     for i in 0..col_count {
-        cols_to_lines.insert(i, HashSet::new());
+        cols_to_lines.insert(i, FxHashSet::default());
     }
     let mut line = 0;
     let mut col = 0;
