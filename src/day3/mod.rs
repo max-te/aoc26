@@ -54,27 +54,30 @@ pub fn part1(input: &str) -> Output {
     squares
 }
 
-// Wrong path I went.
-pub fn count_rects(input: &str) -> Output {
+#[aoc(day3, part2)]
+pub fn part2(input: &str) -> Output {
+    let mut squares = 0;
     let input = input.as_bytes();
 
-    let mut cols_to_lines = HashMap::new();
+    let mut cols_to_lines: HashMap<usize, HashSet<usize>> = HashMap::new();
     let col_count = input
         .iter()
         .position(|x| *x == b'\n')
         .expect("input should have newline");
+    #[cfg(debug_assertions)]
+    eprintln!("==== {col_count} ====");
+    let get_at = |line: usize, col: usize| input[col + line * (col_count + 1)] == b'#';
+
     for i in 0..col_count {
         cols_to_lines.insert(i, HashSet::new());
     }
-    let mut rects = 0;
     let mut line = 0;
     let mut col = 0;
-    let mut in_this_line = Vec::new();
+
     for &x in input.iter() {
         if x == b'\n' {
             line += 1;
             col = 0;
-            in_this_line.clear();
             continue;
         }
         if x != b'#' {
@@ -82,28 +85,49 @@ pub fn count_rects(input: &str) -> Output {
             continue;
         }
 
-        let mut in_same_col = cols_to_lines.remove(&col).unwrap();
+        for left_col in 0..col {
+            for &left_line in cols_to_lines.get(&left_col).unwrap() {
+                let dx = col - left_col;
+                let dy = line - left_line;
 
-        for left in in_this_line.iter() {
-            let in_left_col = cols_to_lines.get(left).unwrap();
-            rects += in_left_col.intersection(&in_same_col).count();
+                #[cfg(debug_assertions)]
+                eprintln!("B {line}:{col} L {left_line}:{left_col} DELTA {dx}:{dy}");
+                let Some(top_line) = left_line.checked_sub(dx) else {
+                    continue;
+                };
+                let top_col = left_col + dy;
+                if top_col >= col_count {
+                    continue;
+                };
+                #[cfg(debug_assertions)]
+                eprintln!("B {line}:{col} L {left_line}:{left_col} T {top_line}:{top_col}");
+                if !get_at(top_line, top_col) {
+                    continue;
+                }
+
+                let Some(right_line) = line.checked_sub(dx) else {
+                    continue;
+                };
+
+                let right_col = col + dy;
+                if right_col >= col_count {
+                    continue;
+                }
+                if !get_at(right_line, right_col) {
+                    continue;
+                }
+                #[cfg(debug_assertions)]
+                eprintln!("Found");
+
+                squares += 1;
+            }
         }
 
-        in_same_col.insert(line);
-        in_this_line.push(col);
-        eprintln!("{line}:{col}");
-        cols_to_lines.insert(col, in_same_col);
-
+        cols_to_lines.get_mut(&col).unwrap().insert(line);
         col += 1;
     }
 
-    rects
-}
-
-#[aoc(day3, part2)]
-pub fn part2(input: &str) -> Output {
-    let _input = input.as_bytes();
-    0
+    squares
 }
 
 #[cfg(test)]
@@ -197,9 +221,75 @@ mod examples {
         );
     }
 
-    // #[test]
-    // fn example2() {
-    //     assert_eq!(part2("rybryb"), 32);
-    //     assert_eq!(part2("rrbbyy"), 32);
-    // }
+    #[test]
+    fn example2() {
+        [
+            "\
+            #...#\n\
+            .....\n\
+            .....\n\
+            .....\n\
+            #...#\n\
+            ",
+            "\
+            .#...\n\
+            ....#\n\
+            .....\n\
+            #....\n\
+            ...#.\n\
+            ",
+            "\
+            ..#..\n\
+            .....\n\
+            #...#\n\
+            .....\n\
+            ..#..\n\
+            ",
+            "\
+            ....#..\n\
+            .......\n\
+            #......\n\
+            .......\n\
+            ......#\n\
+            .......\n\
+            ..#....\n\
+            ",
+        ]
+        .iter()
+        .for_each(|ex| assert_eq!(part2(ex), 1, "\n{ex}"));
+        [
+            "\
+            #...#\n\
+            .....\n\
+            .....\n\
+            .....\n\
+            #....\n\
+            ",
+            "\
+            .#...\n\
+            ....#\n\
+            .....\n\
+            .....\n\
+            ...#.\n\
+            ",
+            "\
+            .....\n\
+            .....\n\
+            #...#\n\
+            .....\n\
+            ..#..\n\
+            ",
+            "\
+            ....#..\n\
+            .......\n\
+            #......\n\
+            .......\n\
+            .......\n\
+            .......\n\
+            ..#....\n\
+            ",
+        ]
+        .iter()
+        .for_each(|ex| assert_eq!(part2(ex), 0, "\n{ex}"));
+    }
 }
