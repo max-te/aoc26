@@ -50,10 +50,12 @@ pub fn part1(input: &str) -> Output {
     total
 }
 
-// #[aoc(day4, part2)]
-// pub fn part2(input: &str) -> Output {
+#[aoc(day4, part2)]
+pub fn part2(input: &str) -> Output {
+    let oneline: Vec<u8> = input.bytes().filter(|&c| c != b'\n').collect();
 
-// }
+    part1(str::from_utf8(&oneline).unwrap())
+}
 
 #[cfg(test)]
 mod examples {
@@ -83,6 +85,29 @@ o??v???y
 ??bg?v??
 ??b?????
 ???",
+            16,
+        );
+    }
+    #[test]
+    fn part2_full_example() {
+        assert_eq!(
+            part2(
+                "\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r",
+            ),
             16,
         );
     }
