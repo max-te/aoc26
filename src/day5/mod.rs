@@ -32,6 +32,15 @@ impl Button {
         }
     }
 
+    fn act_bounded(&self, timer_state: Number) -> Number {
+        let would_be = self.act_on(timer_state);
+        if would_be > 9999 {
+            timer_state
+        } else {
+            would_be
+        }
+    }
+
     fn parse_from(input: &[u8]) -> (Self, usize) {
         debug_assert_eq!(input[0], b'[');
         match input[1] {
@@ -103,6 +112,27 @@ pub fn part1(input: &str) -> Output {
     reachable.union(&reachable2).sum()
 }
 
+#[aoc(day5, part2)]
+pub fn part2(input: &str) -> Output {
+    let buttons = Button::parse_all(input.as_bytes());
+    let mut reachable = HashSet::<Number>::new();
+    let mut new_reachable = HashSet::new();
+    new_reachable.insert(0);
+
+    while !new_reachable.is_empty() {
+        reachable.extend(&new_reachable);
+        let mut next_reachable = HashSet::new();
+        for prev in new_reachable {
+            for button in &buttons {
+                next_reachable.insert(button.act_bounded(prev));
+            }
+        }
+        new_reachable = next_reachable.difference(&reachable).cloned().collect();
+    }
+
+    reachable.iter().sum()
+}
+
 #[cfg(test)]
 mod examples {
     use super::*;
@@ -110,5 +140,10 @@ mod examples {
     #[test]
     fn part1_example() {
         assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]\n"), 4268);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2("[9] [*9] [/2] [1->9] [oct] [bksp]\n"), 35332647);
     }
 }
