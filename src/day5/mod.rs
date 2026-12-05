@@ -11,7 +11,7 @@ enum Button {
     Digit(Number),
     Multiply(Number),
     Divide(Number),
-    Substitute(Number, Number),
+    Substitute([u8; 1], [u8; 1]),
     Octal,
     Backspace,
 }
@@ -24,7 +24,7 @@ impl Button {
             Self::Divide(d) => timer_state / d,
             Self::Substitute(a, b) => timer_state
                 .to_string() // TODO: look at format_into, itoa
-                .replace(&a.to_string(), &b.to_string())
+                .replace(str::from_utf8(a).unwrap(), str::from_utf8(b).unwrap())
                 .parse()
                 .unwrap(),
             Self::Octal => format!("{:o}", timer_state).parse().unwrap(),
@@ -49,11 +49,7 @@ impl Button {
             b'o' => (Button::Octal, 5),
             b'b' => (Button::Backspace, 6),
             x if input[2] == b']' => (Button::Digit(digit(x)), 3),
-            x if input[2] == b'-' => {
-                let a = digit(x);
-                let b = digit(input[4]);
-                (Button::Substitute(a, b), 6)
-            }
+            x if input[2] == b'-' => (Button::Substitute([x], [input[4]]), 6),
             _ => unreachable!("invalid input: {:?}", str::from_utf8(input)),
         }
     }
@@ -76,7 +72,12 @@ impl Display for Button {
             Self::Digit(d) => write!(f, "[{d}]"),
             Self::Multiply(d) => write!(f, "[*{d}]"),
             Self::Divide(d) => write!(f, "[/{d}]"),
-            Self::Substitute(a, b) => write!(f, "[{a}->{b}]"),
+            Self::Substitute(a, b) => write!(
+                f,
+                "[{}->{}]",
+                str::from_utf8(a).unwrap(),
+                str::from_utf8(b).unwrap()
+            ),
             Self::Octal => write!(f, "[oct]"),
             Self::Backspace => write!(f, "[bksp]"),
         }
