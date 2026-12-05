@@ -43,6 +43,26 @@ fn test_subst() {
     assert_eq!(subst(12345, 2, 7), 17345);
 }
 
+fn oct(mut in_number: Number) -> Number {
+    let mut result = 0;
+    let mut magnitude = 1;
+
+    while !in_number.is_zero() {
+        let tertet = in_number & 0o7;
+        result += tertet * magnitude;
+        in_number >>= 3;
+        magnitude *= 10;
+    }
+
+    result
+}
+
+#[test]
+fn test_oct() {
+    assert_eq!(oct(123), 173);
+    assert_eq!(oct(173), 255);
+}
+
 impl Button {
     fn act_on(&self, timer_state: Number) -> Number {
         match self {
@@ -50,7 +70,7 @@ impl Button {
             Self::Multiply(d) => timer_state * d,
             Self::Divide(d) => timer_state / d,
             Self::Substitute(a, b) => subst(timer_state, *a, *b),
-            Self::Octal => format!("{:o}", timer_state).parse().unwrap(),
+            Self::Octal => oct(timer_state),
             Self::Backspace => timer_state / 10,
         }
     }
