@@ -1,5 +1,5 @@
 use rustc_hash::FxHashSet;
-use std::fmt::Display;
+use std::fmt::{Display, NumBuffer};
 
 use aoc_runner_derive::aoc;
 
@@ -22,11 +22,14 @@ impl Button {
             Self::Digit(d) => timer_state * 10 + d,
             Self::Multiply(d) => timer_state * d,
             Self::Divide(d) => timer_state / d,
-            Self::Substitute(a, b) => timer_state
-                .to_string() // TODO: look at format_into, itoa
-                .replace(str::from_utf8(a).unwrap(), str::from_utf8(b).unwrap())
-                .parse()
-                .unwrap(),
+            Self::Substitute(a, b) => {
+                let mut buf = NumBuffer::new();
+                timer_state
+                    .format_into(&mut buf)
+                    .replace(str::from_utf8(a).unwrap(), str::from_utf8(b).unwrap())
+                    .parse()
+                    .unwrap()
+            }
             Self::Octal => format!("{:o}", timer_state).parse().unwrap(),
             Self::Backspace => timer_state / 10,
         }
