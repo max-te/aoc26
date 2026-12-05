@@ -158,9 +158,10 @@ pub fn part2(input: &str) -> Output {
     let mut new_reachable = FxHashSet::default();
     new_reachable.insert(0);
 
+    let mut next_reachable = FxHashSet::default();
     while !new_reachable.is_empty() {
         reachable.extend(&new_reachable);
-        let mut next_reachable = FxHashSet::default();
+        next_reachable.clear();
         for prev in new_reachable {
             for button in &buttons {
                 next_reachable.insert(button.act_bounded(prev));
