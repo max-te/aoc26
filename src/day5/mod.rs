@@ -155,19 +155,20 @@ pub fn part1(input: &str) -> Output {
 pub fn part2(input: &str) -> Output {
     let buttons = Button::parse_all(input.as_bytes());
     let mut reachable = FxHashSet::<Number>::default();
-    let mut new_reachable = FxHashSet::default();
-    new_reachable.insert(0);
+    reachable.insert(0);
+    let mut new_reachable = vec![0];
 
     let mut next_reachable = FxHashSet::default();
     while !new_reachable.is_empty() {
         reachable.extend(&new_reachable);
         next_reachable.clear();
-        for prev in new_reachable {
+        for &prev in &new_reachable {
             for button in &buttons {
                 next_reachable.insert(button.act_bounded(prev));
             }
         }
-        new_reachable = next_reachable.difference(&reachable).cloned().collect();
+        new_reachable.clear();
+        new_reachable.extend(next_reachable.difference(&reachable))
     }
 
     reachable.iter().sum()
