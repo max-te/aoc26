@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use rustc_hash::FxHashSet;
 use std::fmt::Display;
 
 use aoc_runner_derive::aoc;
@@ -91,11 +91,11 @@ fn digit(digit: u8) -> Number {
 #[aoc(day5, part1)]
 pub fn part1(input: &str) -> Output {
     let buttons = Button::parse_all(input.as_bytes());
-    let mut reachable = HashSet::<Number>::new();
+    let mut reachable = FxHashSet::<Number>::default();
     for button in &buttons {
         reachable.insert(button.act_on(0));
     }
-    let mut reachable2 = HashSet::<Number>::new();
+    let mut reachable2 = FxHashSet::<Number>::default();
     for &initial in &reachable {
         for button in &buttons {
             reachable2.insert(button.act_on(initial));
@@ -115,13 +115,13 @@ pub fn part1(input: &str) -> Output {
 #[aoc(day5, part2)]
 pub fn part2(input: &str) -> Output {
     let buttons = Button::parse_all(input.as_bytes());
-    let mut reachable = HashSet::<Number>::new();
-    let mut new_reachable = HashSet::new();
+    let mut reachable = FxHashSet::<Number>::default();
+    let mut new_reachable = FxHashSet::default();
     new_reachable.insert(0);
 
     while !new_reachable.is_empty() {
         reachable.extend(&new_reachable);
-        let mut next_reachable = HashSet::new();
+        let mut next_reachable = FxHashSet::default();
         for prev in new_reachable {
             for button in &buttons {
                 next_reachable.insert(button.act_bounded(prev));
