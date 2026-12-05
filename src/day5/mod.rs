@@ -160,7 +160,7 @@ pub fn part2(input: &str) -> Output {
     let buttons = Button::parse_all(input.as_bytes());
     let mut reachable = FxHashSet::with_capacity_and_hasher(9999, Default::default());
     let mut new_reachable = vec![0];
-    let mut next_reachable = FxHashSet::with_capacity_and_hasher(9999, Default::default());
+    let mut next_reachable = FxHashSet::with_capacity_and_hasher(buttons.len(), Default::default());
     while !new_reachable.is_empty() {
         reachable.extend(&new_reachable);
         next_reachable.clear();
