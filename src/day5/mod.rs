@@ -1,5 +1,6 @@
+use num_traits::{Euclid, Zero};
 use rustc_hash::FxHashSet;
-use std::fmt::{Display, NumBuffer};
+use std::fmt::Display;
 
 use aoc_runner_derive::aoc;
 
@@ -11,9 +12,31 @@ enum Button {
     Digit(Number),
     Multiply(Number),
     Divide(Number),
-    Substitute([u8; 1], [u8; 1]),
+    Substitute(Number, Number),
     Octal,
     Backspace,
+}
+
+fn subst(mut in_number: Number, from_digit: Number, to_digit: Number) -> Number {
+    let mut result = 0;
+    let mut magnitude = 1;
+
+    while !in_number.is_zero() {
+        let (rem, mut digit) = in_number.div_rem_euclid(&10);
+        if digit == from_digit {
+            digit = to_digit;
+        }
+        result += digit * magnitude;
+        magnitude *= 10;
+        in_number = rem;
+    }
+
+    result
+}
+
+#[test]
+fn test_subst() {
+    assert_eq!(subst(12345, 2, 7), 17345);
 }
 
 impl Button {
@@ -22,14 +45,7 @@ impl Button {
             Self::Digit(d) => timer_state * 10 + d,
             Self::Multiply(d) => timer_state * d,
             Self::Divide(d) => timer_state / d,
-            Self::Substitute(a, b) => {
-                let mut buf = NumBuffer::new();
-                timer_state
-                    .format_into(&mut buf)
-                    .replace(str::from_utf8(a).unwrap(), str::from_utf8(b).unwrap())
-                    .parse()
-                    .unwrap()
-            }
+            Self::Substitute(a, b) => subst(timer_state, *a, *b),
             Self::Octal => format!("{:o}", timer_state).parse().unwrap(),
             Self::Backspace => timer_state / 10,
         }
@@ -52,7 +68,7 @@ impl Button {
             b'o' => (Button::Octal, 5),
             b'b' => (Button::Backspace, 6),
             x if input[2] == b']' => (Button::Digit(digit(x)), 3),
-            x if input[2] == b'-' => (Button::Substitute([x], [input[4]]), 6),
+            x if input[2] == b'-' => (Button::Substitute(digit(x), digit(input[4])), 6),
             _ => unreachable!("invalid input: {:?}", str::from_utf8(input)),
         }
     }
@@ -75,12 +91,7 @@ impl Display for Button {
             Self::Digit(d) => write!(f, "[{d}]"),
             Self::Multiply(d) => write!(f, "[*{d}]"),
             Self::Divide(d) => write!(f, "[/{d}]"),
-            Self::Substitute(a, b) => write!(
-                f,
-                "[{}->{}]",
-                str::from_utf8(a).unwrap(),
-                str::from_utf8(b).unwrap()
-            ),
+            Self::Substitute(a, b) => write!(f, "[{a}->{b}]"),
             Self::Octal => write!(f, "[oct]"),
             Self::Backspace => write!(f, "[bksp]"),
         }
