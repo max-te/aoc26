@@ -18,6 +18,10 @@ enum Button {
 }
 
 fn subst(mut in_number: Number, from_digit: Number, to_digit: Number) -> Number {
+    if in_number == from_digit {
+        // Handles from_digit == 0 case
+        return to_digit;
+    }
     let mut result = 0;
     let mut magnitude = 1;
 
