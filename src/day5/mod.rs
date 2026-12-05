@@ -130,11 +130,15 @@ fn digit(digit: u8) -> Number {
 #[aoc(day5, part1)]
 pub fn part1(input: &str) -> Output {
     let buttons = Button::parse_all(input.as_bytes());
-    let mut reachable = FxHashSet::<Number>::default();
+    let mut reachable =
+        FxHashSet::<Number>::with_capacity_and_hasher(buttons.len().pow(3), Default::default());
     for button in &buttons {
         reachable.insert(button.act_on(0));
     }
-    let mut reachable2 = FxHashSet::<Number>::default();
+    let mut reachable2 = FxHashSet::<Number>::with_capacity_and_hasher(
+        reachable.len() * buttons.len(),
+        Default::default(),
+    );
     for &initial in &reachable {
         for button in &buttons {
             reachable2.insert(button.act_on(initial));
@@ -154,11 +158,9 @@ pub fn part1(input: &str) -> Output {
 #[aoc(day5, part2)]
 pub fn part2(input: &str) -> Output {
     let buttons = Button::parse_all(input.as_bytes());
-    let mut reachable = FxHashSet::<Number>::default();
-    reachable.insert(0);
+    let mut reachable = FxHashSet::with_capacity_and_hasher(9999, Default::default());
     let mut new_reachable = vec![0];
-
-    let mut next_reachable = FxHashSet::default();
+    let mut next_reachable = FxHashSet::with_capacity_and_hasher(9999, Default::default());
     while !new_reachable.is_empty() {
         reachable.extend(&new_reachable);
         next_reachable.clear();
