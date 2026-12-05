@@ -1,0 +1,114 @@
+use std::collections::HashSet;
+use std::fmt::Display;
+
+use aoc_runner_derive::aoc;
+
+type Output = usize;
+type Number = usize;
+
+#[derive(Clone, Copy, Debug)]
+enum Button {
+    Digit(Number),
+    Multiply(Number),
+    Divide(Number),
+    Substitute(Number, Number),
+    Octal,
+    Backspace,
+}
+
+impl Button {
+    fn act_on(&self, timer_state: Number) -> Number {
+        match self {
+            Self::Digit(d) => timer_state * 10 + d,
+            Self::Multiply(d) => timer_state * d,
+            Self::Divide(d) => timer_state / d,
+            Self::Substitute(a, b) => timer_state
+                .to_string() // TODO: look at format_into, itoa
+                .replace(&a.to_string(), &b.to_string())
+                .parse()
+                .unwrap(),
+            Self::Octal => format!("{:o}", timer_state).parse().unwrap(),
+            Self::Backspace => timer_state / 10,
+        }
+    }
+
+    fn parse_from(input: &[u8]) -> (Self, usize) {
+        debug_assert_eq!(input[0], b'[');
+        match input[1] {
+            b'*' => (Button::Multiply(digit(input[2])), 4),
+            b'/' => (Button::Divide(digit(input[2])), 4),
+            b'o' => (Button::Octal, 5),
+            b'b' => (Button::Backspace, 6),
+            x if input[2] == b']' => (Button::Digit(digit(x)), 3),
+            x if input[2] == b'-' => {
+                let a = digit(x);
+                let b = digit(input[4]);
+                (Button::Substitute(a, b), 6)
+            }
+            _ => unreachable!("invalid input: {:?}", str::from_utf8(input)),
+        }
+    }
+
+    fn parse_all(input: &[u8]) -> Vec<Self> {
+        let mut buttons = Vec::with_capacity(input.len() / 2);
+        let mut cursor = 0;
+        while cursor < input.len() {
+            let (button, len) = Self::parse_from(&input[cursor..]);
+            cursor += len + 1;
+            buttons.push(button);
+        }
+        buttons
+    }
+}
+
+impl Display for Button {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Digit(d) => write!(f, "[{d}]"),
+            Self::Multiply(d) => write!(f, "[*{d}]"),
+            Self::Divide(d) => write!(f, "[/{d}]"),
+            Self::Substitute(a, b) => write!(f, "[{a}->{b}]"),
+            Self::Octal => write!(f, "[oct]"),
+            Self::Backspace => write!(f, "[bksp]"),
+        }
+    }
+}
+
+#[inline]
+fn digit(digit: u8) -> Number {
+    (digit - b'0') as Number
+}
+
+#[aoc(day5, part1)]
+pub fn part1(input: &str) -> Output {
+    let buttons = Button::parse_all(input.as_bytes());
+    let mut reachable = HashSet::<Number>::new();
+    for button in &buttons {
+        reachable.insert(button.act_on(0));
+    }
+    let mut reachable2 = HashSet::<Number>::new();
+    for &initial in &reachable {
+        for button in &buttons {
+            reachable2.insert(button.act_on(initial));
+        }
+    }
+
+    for &initial in &reachable2 {
+        for button in &buttons {
+            reachable.insert(button.act_on(initial));
+        }
+    }
+
+    reachable.insert(0);
+    reachable.union(&reachable2).sum()
+}
+
+#[cfg(test)]
+mod examples {
+    use super::*;
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]\n"), 4268);
+    }
+}
