@@ -2,61 +2,101 @@ use std::ops::{Add, Mul, Sub};
 
 use aoc_runner_derive::aoc;
 use num_traits::Zero;
-use petgraph::prelude::NodeIndex;
-use petgraph::{Graph, Undirected};
 use rustc_hash::FxHashMap;
-// use smallvec::SmallVec;
+use smallvec::SmallVec;
 
 type LightId = u16;
 const MAX_NODE_ID: usize = 3000; // Probably 2026, but eh.
 
-// struct Delta4Graph {
-// adjacencies: [Option<SmallVec<[LightId; 4]>>; MAX_NODE_ID],
-// }
+struct Delta4Graph {
+    adjacencies: Vec<Option<SmallVec<[LightId; 4]>>>,
+    node_count: usize,
+}
 
-fn parse_graph(
-    input: &str,
-) -> (
-    Graph<LightId, (), Undirected>,
-    FxHashMap<LightId, NodeIndex>,
-) {
-    let mut net = Graph::with_capacity(MAX_NODE_ID, const { MAX_NODE_ID * 4 });
-    let mut nodes = FxHashMap::with_capacity_and_hasher(MAX_NODE_ID, Default::default());
+impl Delta4Graph {
+    fn with_capacity(capacity: usize) -> Self {
+        Delta4Graph {
+            adjacencies: vec![None; capacity],
+            node_count: 0,
+        }
+    }
+
+    fn add_node_if_not_exists(&mut self, idx: LightId) {
+        let slot = &mut self.adjacencies[idx as usize];
+        if slot.is_none() {
+            *slot = Some(SmallVec::new());
+            self.node_count += 1;
+        }
+    }
+
+    fn neighbors(&self, idx: LightId) -> SmallVec<[LightId; 4]> {
+        self.adjacencies[idx as usize]
+            .as_ref()
+            .expect("node should exist")
+            .clone()
+    }
+
+    fn add_edge(&mut self, from: LightId, to: LightId) {
+        self.adjacencies[from as usize].as_mut().unwrap().push(to);
+        self.adjacencies[to as usize].as_mut().unwrap().push(from);
+    }
+
+    fn nodes(&self) -> impl Iterator<Item = LightId> {
+        self.adjacencies
+            .iter()
+            .enumerate()
+            .filter_map(|(i, adj)| adj.as_ref().map(|_| i as LightId))
+            .take(self.node_count) // Short-circuits empty slots at the end
+    }
+
+    fn node_count(&self) -> usize {
+        self.node_count
+    }
+
+    fn contains_edge(&self, from: LightId, to: LightId) -> bool {
+        self.adjacencies[from as usize]
+            .as_ref()
+            .is_some_and(|adj| adj.contains(&to))
+    }
+}
+
+fn parse_graph(input: &str) -> Delta4Graph {
+    let mut net = Delta4Graph::with_capacity(MAX_NODE_ID);
     for line in input.lines() {
         let Some((source, targets)) = line.split_once('-') else {
             break;
         };
         let source: LightId = source.parse().unwrap();
-        let source_node = *nodes.entry(source).or_insert_with(|| net.add_node(source));
+        net.add_node_if_not_exists(source);
         for target in targets.split(',') {
             let target: LightId = target.parse().unwrap();
-            let target_node = *nodes.entry(target).or_insert_with(|| net.add_node(target));
-            net.add_edge(source_node, target_node, ());
+            net.add_node_if_not_exists(target);
+            net.add_edge(source, target);
         }
     }
-    (net, nodes)
+    net
 }
 
 #[aoc(day6, part1)]
 pub fn part1(input: &str) -> LightId {
-    let (graph, _) = parse_graph(input);
+    let graph = parse_graph(input);
     let size = graph.node_count().isqrt();
     // 1. Find a corner:
     let corner = graph
-        .node_indices()
-        .find(|&node| graph.neighbors(node).count() == 2)
+        .nodes()
+        .find(|&node| graph.neighbors(node).len() == 2)
         .unwrap();
     // 2. Walk to the next corner:
     let mut path = Vec::with_capacity(size);
     path.push(corner);
-    let mut neighbor = graph.neighbors(corner).next().unwrap();
+    let mut neighbor = graph.neighbors(corner)[0];
     let next_corner = 'corner: loop {
         let prev = path.last();
         for next_neighbor in graph.neighbors(neighbor) {
             if Some(&next_neighbor) == prev {
                 continue;
             }
-            let next_neighbor_degree = graph.neighbors(next_neighbor).count();
+            let next_neighbor_degree = graph.neighbors(next_neighbor).len();
             if next_neighbor_degree == 2 {
                 path.push(neighbor);
                 break 'corner next_neighbor;
@@ -75,56 +115,38 @@ pub fn part1(input: &str) -> LightId {
     let mut left = path[size / 2 - 1];
     let mut right = path[size / 2 + 1];
     // 4. Walk across the grid from midway, guarded by left and right
-    // let mut midwalk = vec![midway];
-    // let mut leftwalk = vec![left];
-    // let mut rightwalk = vec![right];
     let mut prev = midway;
     let mut head = midway;
     for _ in 0..size / 2 {
         let next = graph
             .neighbors(head)
+            .into_iter()
             .find(|&n| n != left && n != right && n != prev)
             .unwrap();
         prev = head;
         head = next;
-        // midwalk.push(next);
         left = graph
             .neighbors(head)
+            .into_iter()
             .find(|&n| n != prev && graph.contains_edge(left, n))
             .unwrap();
-        // leftwalk.push(left);
         right = graph
             .neighbors(head)
+            .into_iter()
             .find(|&n| n != prev && graph.contains_edge(right, n))
             .unwrap();
-        // rightwalk.push(right);
     }
-    // let binding = |_, (idx, _)| {
-    //     if midwalk.contains(&idx) {
-    //         "fillcolor=\"#f782c2\", style=filled".to_owned()
-    //     } else if leftwalk.contains(&idx) {
-    //         "fillcolor=\"#d527b7\", style=filled".to_owned()
-    //     } else if rightwalk.contains(&idx) {
-    //         "fillcolor=\"#8a00d4\", style=filled".to_owned()
-    //     } else {
-    //         String::new()
-    //     }
-    // };
-    // let fancy_dot = Dot::with_attr_getters(&graph, &[], &|_, _| String::new(), &binding);
-
-    // println!("{:?}", fancy_dot);
-
-    *graph.node_weight(head).unwrap()
+    head
 }
 
 #[aoc(day6, part2)]
 pub fn part2(input: &str) -> String {
-    let (graph, nodes) = parse_graph(input);
+    let graph = parse_graph(input);
     let size = graph.node_count().isqrt();
     let mut positions = FxHashMap::with_capacity_and_hasher(graph.node_count(), Default::default());
     let corner = graph
-        .node_indices()
-        .find(|&node| graph.neighbors(node).count() == 2)
+        .nodes()
+        .find(|&node| graph.neighbors(node).len() == 2)
         .unwrap();
     positions.insert(corner, (0, 0));
     let mut head = corner;
@@ -134,16 +156,18 @@ pub fn part2(input: &str) -> String {
     for _ in 0..graph.node_count() - 1 {
         let next = graph
             .neighbors(head)
+            .into_iter()
             .filter(|n| !positions.contains_key(n))
             .min_by_key(|n| {
                 // Enforce snaking back and forth
                 if graph
                     .neighbors(*n)
+                    .into_iter()
                     .any(|x| positions.contains_key(&x) && x != head)
                 {
                     0
                 } else {
-                    graph.neighbors(*n).count()
+                    graph.neighbors(*n).len()
                 }
             })
             .unwrap();
@@ -164,23 +188,14 @@ pub fn part2(input: &str) -> String {
         positions.insert(head, (x, y));
     }
 
-    #[cfg(feature = "printdot6_2")]
-    {
-        use petgraph::dot::Dot;
-        let grid_graph = graph.map(|n, _| positions.get(&n).unwrap().to_owned(), |_, _| ());
-        let fancy_dot = Dot::with_attr_getters(&grid_graph, &[], &|_, _| String::new(), &|_, _| {
-            Default::default()
-        });
-        println!("Grid:\n{:?}", fancy_dot);
-    }
     let should_1 = Vec2(47.0, 30.0);
     let should_2 = Vec2(29.0, 59.0);
     let should_3 = Vec2(56.0, 35.0);
 
-    let pos_1 = positions.get(nodes.get(&1).unwrap()).unwrap();
-    let pos_2 = positions.get(nodes.get(&2).unwrap()).unwrap();
-    let pos_3 = positions.get(nodes.get(&3).unwrap()).unwrap();
-    let pos_2026 = positions.get(nodes.get(&2026).unwrap()).unwrap();
+    let pos_1 = positions.get(&1).unwrap();
+    let pos_2 = positions.get(&2).unwrap();
+    let pos_3 = positions.get(&3).unwrap();
+    let pos_2026 = positions.get(&2026).unwrap();
     /*
         a = pos_2 - pos_1
         b = pos_3 - pos_1
