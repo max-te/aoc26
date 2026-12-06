@@ -30,11 +30,10 @@ impl Delta4Graph {
         }
     }
 
-    fn neighbors(&self, idx: LightId) -> SVec<LightId, 4> {
+    fn neighbors(&self, idx: LightId) -> &SVec<LightId, 4> {
         self.adjacencies[idx as usize]
             .as_ref()
             .expect("node should exist")
-            .clone()
     }
 
     fn add_edge(&mut self, from: LightId, to: LightId) {
@@ -105,7 +104,7 @@ pub fn part1(input: &str) -> LightId {
     let mut neighbor = graph.neighbors(corner)[0];
     let next_corner = 'corner: loop {
         let prev = path.last();
-        for next_neighbor in graph.neighbors(neighbor) {
+        for &next_neighbor in graph.neighbors(neighbor) {
             if Some(&next_neighbor) == prev {
                 continue;
             }
@@ -131,22 +130,22 @@ pub fn part1(input: &str) -> LightId {
     let mut prev = midway;
     let mut head = midway;
     for _ in 0..size / 2 {
-        let next = graph
+        let next = *graph
             .neighbors(head)
-            .into_iter()
-            .find(|&n| n != left && n != right && n != prev)
+            .iter()
+            .find(|&&n| n != left && n != right && n != prev)
             .unwrap();
         prev = head;
         head = next;
-        left = graph
+        left = *graph
             .neighbors(head)
             .into_iter()
-            .find(|&n| n != prev && graph.contains_edge(left, n))
+            .find(|&&n| n != prev && graph.contains_edge(left, n))
             .unwrap();
-        right = graph
+        right = *graph
             .neighbors(head)
             .into_iter()
-            .find(|&n| n != prev && graph.contains_edge(right, n))
+            .find(|&&n| n != prev && graph.contains_edge(right, n))
             .unwrap();
     }
     head
