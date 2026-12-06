@@ -148,31 +148,32 @@ pub fn part2(input: &str) -> String {
         .find(|&node| graph.neighbors(node).len() == 2)
         .unwrap();
     positions[corner as usize] = Some((0, 0));
-    let mut head = corner;
+    let mut path = Vec::with_capacity(graph.node_count());
+    path.push(corner);
     let mut x: i16 = 0;
     let mut y: i16 = 0;
-    let size = size as i16;
-    for _ in 0..graph.node_count() - 1 {
+    let isize = size as i16;
+    // Walk the first border
+    for _ in 1..size {
+        x += 1;
+        let head = *path.last().unwrap();
+        let prev = if path.len() > 1 {
+            path[path.len() - 2]
+        } else {
+            head
+        };
         let next = graph
             .neighbors(head)
             .into_iter()
-            .filter(|&n| !positions[n as usize].is_some())
-            .min_by_key(|n| {
-                // Enforce snaking back and forth
-                if graph
-                    .neighbors(*n)
-                    .into_iter()
-                    .any(|x| positions[x as usize].is_some() && x != head)
-                {
-                    0
-                } else {
-                    graph.neighbors(*n).len()
-                }
-            })
+            .find(|&n| n != prev && graph.neighbors(n).len() <= 3)
             .unwrap();
-        head = next;
+        positions[next as usize] = Some((x, y));
+        path.push(next);
+    }
+    // Snake back and forth
+    for _ in size..graph.node_count() {
         if y % 2 == 0 {
-            if x < size - 1 {
+            if x < isize - 1 {
                 x += 1;
             } else {
                 y += 1;
@@ -184,7 +185,21 @@ pub fn part2(input: &str) -> String {
                 y += 1;
             }
         }
-        positions[head as usize] = Some((x, y));
+
+        let head = *path.last().unwrap();
+        let lookback = if y % 2 == 1 {
+            (isize - x) * 2 - 1
+        } else {
+            x * 2 + 1
+        } as usize;
+        let lookback_neighbors = graph.neighbors(path[path.len() - lookback]);
+        let next = graph
+            .neighbors(head)
+            .into_iter()
+            .find(|n| lookback_neighbors.contains(n) && positions[*n as usize].is_none())
+            .unwrap();
+        positions[next as usize] = Some((x, y));
+        path.push(next);
     }
 
     let should_1 = Vec2(47.0, 30.0);
