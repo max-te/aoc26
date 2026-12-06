@@ -170,31 +170,18 @@ pub fn part2(input: &str) -> String {
         positions[next as usize] = Some((x, y));
         path.push(next);
     }
-    // Snake back and forth
-    for _ in size..graph.node_count() {
-        if y % 2 == 0 {
-            if x < isize - 1 {
-                x += 1;
-            } else {
-                y += 1;
-            }
+    // Expand out from the last line, to the unique uncovered neigbhor
+    for i in 0..graph.node_count() - size {
+        if x == isize - 1 {
+            x = 0;
+            y += 1;
         } else {
-            if x > 0 {
-                x -= 1;
-            } else {
-                y += 1;
-            }
+            x += 1;
         }
-
-        let lookback = if y % 2 == 1 {
-            (isize - x) * 2 - 1
-        } else {
-            x * 2 + 1
-        } as usize;
         let next = *graph
-            .neighbors(path[path.len() - lookback])
+            .neighbors(path[i])
             .iter()
-            .find(|&n| positions[*n as usize].is_none())
+            .find(|&&n| positions[n as usize].is_none())
             .unwrap();
         positions[next as usize] = Some((x, y));
         path.push(next);
