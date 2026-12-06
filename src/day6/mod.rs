@@ -9,7 +9,7 @@ use rustc_hash::FxHashMap;
 type LightId = u32;
 
 fn parse_graph(input: &str) -> (Graph<LightId, (), Undirected>, FxHashMap<u32, NodeIndex>) {
-    let mut net = Graph::new_undirected();
+    let mut net = Graph::with_capacity(20_000, const { 20_000 * 4 });
     let mut nodes = FxHashMap::default();
     for line in input.lines() {
         let Some((source, targets)) = line.split_once('-') else {
