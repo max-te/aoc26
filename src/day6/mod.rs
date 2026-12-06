@@ -7,10 +7,11 @@ use petgraph::{Graph, Undirected};
 use rustc_hash::FxHashMap;
 
 type LightId = u32;
+const MAX_NODE_ID: usize = 3000; // Probably 2026, but eh.
 
 fn parse_graph(input: &str) -> (Graph<LightId, (), Undirected>, FxHashMap<u32, NodeIndex>) {
-    let mut net = Graph::with_capacity(20_000, const { 20_000 * 4 });
-    let mut nodes = FxHashMap::with_capacity_and_hasher(20_000, Default::default());
+    let mut net = Graph::with_capacity(MAX_NODE_ID, const { MAX_NODE_ID * 4 });
+    let mut nodes = FxHashMap::with_capacity_and_hasher(MAX_NODE_ID, Default::default());
     for line in input.lines() {
         let Some((source, targets)) = line.split_once('-') else {
             break;
