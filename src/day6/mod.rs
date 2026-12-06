@@ -2,7 +2,6 @@ use std::ops::{Add, Mul, Sub};
 
 use aoc_runner_derive::aoc;
 use num_traits::Zero;
-use petgraph::dot::Dot;
 use petgraph::prelude::NodeIndex;
 use petgraph::{Graph, Undirected};
 use rustc_hash::FxHashMap;
@@ -102,7 +101,7 @@ pub fn part1(input: &str) -> LightId {
     // };
     // let fancy_dot = Dot::with_attr_getters(&graph, &[], &|_, _| String::new(), &binding);
 
-    // println!("Enhanced DOT format:\n{:?}", fancy_dot);
+    // println!("{:?}", fancy_dot);
 
     *graph.node_weight(head).unwrap()
 }
@@ -154,12 +153,14 @@ pub fn part2(input: &str) -> String {
         positions.insert(head, (x, y));
     }
 
+    #[cfg(feature = "printdot6_2")]
     {
+        use petgraph::dot::Dot;
         let grid_graph = graph.map(|n, _| positions.get(&n).unwrap().to_owned(), |_, _| ());
         let fancy_dot = Dot::with_attr_getters(&grid_graph, &[], &|_, _| String::new(), &|_, _| {
             Default::default()
         });
-        println!("Enhanced DOT format:\n{:?}", fancy_dot);
+        println!("Grid:\n{:?}", fancy_dot);
     }
     let should_1 = Vec2(47.0, 30.0);
     let should_2 = Vec2(29.0, 59.0);
@@ -169,7 +170,6 @@ pub fn part2(input: &str) -> String {
     let pos_2 = positions.get(nodes.get(&2).unwrap()).unwrap();
     let pos_3 = positions.get(nodes.get(&3).unwrap()).unwrap();
     let pos_2026 = positions.get(nodes.get(&2026).unwrap()).unwrap();
-    dbg!(pos_1, pos_2, pos_3, pos_2026);
     /*
         a = pos_2 - pos_1
         b = pos_3 - pos_1
@@ -185,15 +185,13 @@ pub fn part2(input: &str) -> String {
     let a = Vec2((pos_2.0 - pos_1.0) as f64, (pos_2.1 - pos_1.1) as f64);
     let b = Vec2((pos_3.0 - pos_1.0) as f64, (pos_3.1 - pos_1.1) as f64);
     let v = Vec2((pos_2026.0 - pos_1.0) as f64, (pos_2026.1 - pos_1.1) as f64);
-    dbg!(a, b, v);
 
     let Vec2(alpha, beta) = solve_2x2(a, b, v);
 
     let aa = should_2 - should_1;
     let bb = should_3 - should_1;
-    dbg!(alpha, beta, aa, bb);
 
-    let result = dbg!(should_1 + aa * alpha + bb * beta);
+    let result = should_1 + aa * alpha + bb * beta;
 
     format!("{},{}", result.0 as usize, result.1 as usize)
 }
