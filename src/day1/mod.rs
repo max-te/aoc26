@@ -2,7 +2,7 @@ use rustc_hash::FxHashMap;
 
 use aoc_runner_derive::aoc;
 
-use crate::util::parse_initial_digits_unsigned_u64;
+use crate::util::parse_initial_digits_unsigned;
 
 type Output = u64;
 
@@ -13,7 +13,7 @@ pub fn part1(input: &str) -> Output {
 
     let mut cursor = 0;
     while cursor < input.len() {
-        let (num, digit_count) = parse_initial_digits_unsigned_u64(&input[cursor..]);
+        let (num, digit_count) = parse_initial_digits_unsigned(&input[cursor..]);
         cursor += digit_count + 1;
         counts
             .entry(num)
@@ -39,7 +39,7 @@ pub fn part2(input: &str) -> Output {
 
     let mut cursor = 0;
     while cursor < input.len() {
-        let (num, digit_count) = parse_initial_digits_unsigned_u64(&input[cursor..]);
+        let (num, digit_count) = parse_initial_digits_unsigned(&input[cursor..]);
         cursor += digit_count + 1;
         counts
             .entry(num)

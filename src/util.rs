@@ -39,14 +39,17 @@ fn test_parse_digits() {
 
 #[allow(unused)]
 #[inline]
-pub fn parse_initial_digits_unsigned_u64(digits: &[u8]) -> (u64, usize) {
+pub fn parse_initial_digits_unsigned<U: Num + const From<u8> + MulAddAssign + ConstZero + Copy>(
+    digits: &[u8],
+) -> (U, usize) {
+    let ten = const { U::from(10u8) };
     let mut len = 0;
-    let mut res: u64 = 0;
+    let mut res: U = U::ZERO;
     for &digit in digits {
         match digit {
             b'0'..=b'9' => {
-                res *= 10;
-                res += (digit - b'0') as u64;
+                let digit_value = U::from(digit - b'0');
+                res.mul_add_assign(ten, digit_value);
             }
             _ => break,
         }

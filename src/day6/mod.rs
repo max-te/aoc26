@@ -4,6 +4,8 @@ use aoc_runner_derive::aoc;
 use num_traits::Zero;
 use smallvec::SmallVec;
 
+use crate::util::parse_initial_digits_unsigned;
+
 type LightId = u16;
 const MAX_NODE_ID: usize = 3000; // Probably 2026, but eh.
 
@@ -60,18 +62,22 @@ impl Delta4Graph {
 }
 
 fn parse_graph(input: &str) -> Delta4Graph {
+    let input = input.as_bytes();
+    let mut cursor = 0;
     let mut net = Delta4Graph::with_capacity(MAX_NODE_ID);
-    for line in input.lines() {
-        let Some((source, targets)) = line.split_once('-') else {
-            break;
-        };
-        let source: LightId = source.parse().unwrap();
+    while cursor < input.len() {
+        let (source, source_digits) = parse_initial_digits_unsigned(&input[cursor..]);
         net.add_node_if_not_exists(source);
-        for target in targets.split(',') {
-            let target: LightId = target.parse().unwrap();
+
+        cursor += source_digits;
+        while cursor < input.len() && input[cursor] != b'\n' {
+            cursor += 1;
+            let (target, target_digits) = parse_initial_digits_unsigned(&input[cursor..]);
             net.add_node_if_not_exists(target);
             net.add_edge(source, target);
+            cursor += target_digits;
         }
+        cursor += 1;
     }
     net
 }
