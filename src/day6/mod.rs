@@ -1,8 +1,8 @@
 use std::ops::{Add, Mul, Sub};
 
 use aoc_runner_derive::aoc;
+use heapless::Vec as SVec;
 use num_traits::Zero;
-use smallvec::SmallVec;
 
 use crate::util::parse_initial_digits_unsigned;
 
@@ -10,7 +10,7 @@ type LightId = u16;
 const MAX_NODE_ID: usize = 3000; // Probably 2026, but eh.
 
 struct Delta4Graph {
-    adjacencies: Vec<Option<SmallVec<[LightId; 4]>>>,
+    adjacencies: Vec<Option<SVec<LightId, 4>>>,
     node_count: usize,
 }
 
@@ -25,12 +25,12 @@ impl Delta4Graph {
     fn add_node_if_not_exists(&mut self, idx: LightId) {
         let slot = &mut self.adjacencies[idx as usize];
         if slot.is_none() {
-            *slot = Some(SmallVec::new());
+            *slot = Some(SVec::new());
             self.node_count += 1;
         }
     }
 
-    fn neighbors(&self, idx: LightId) -> SmallVec<[LightId; 4]> {
+    fn neighbors(&self, idx: LightId) -> SVec<LightId, 4> {
         self.adjacencies[idx as usize]
             .as_ref()
             .expect("node should exist")
@@ -38,8 +38,16 @@ impl Delta4Graph {
     }
 
     fn add_edge(&mut self, from: LightId, to: LightId) {
-        self.adjacencies[from as usize].as_mut().unwrap().push(to);
-        self.adjacencies[to as usize].as_mut().unwrap().push(from);
+        self.adjacencies[from as usize]
+            .as_mut()
+            .unwrap()
+            .push(to)
+            .expect("should no more than 4 neighbors");
+        self.adjacencies[to as usize]
+            .as_mut()
+            .unwrap()
+            .push(from)
+            .expect("should no more than 4 neighbors");
     }
 
     fn nodes(&self) -> impl Iterator<Item = LightId> {
