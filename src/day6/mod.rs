@@ -5,11 +5,21 @@ use num_traits::Zero;
 use petgraph::prelude::NodeIndex;
 use petgraph::{Graph, Undirected};
 use rustc_hash::FxHashMap;
+// use smallvec::SmallVec;
 
-type LightId = u32;
+type LightId = u16;
 const MAX_NODE_ID: usize = 3000; // Probably 2026, but eh.
 
-fn parse_graph(input: &str) -> (Graph<LightId, (), Undirected>, FxHashMap<u32, NodeIndex>) {
+// struct Delta4Graph {
+// adjacencies: [Option<SmallVec<[LightId; 4]>>; MAX_NODE_ID],
+// }
+
+fn parse_graph(
+    input: &str,
+) -> (
+    Graph<LightId, (), Undirected>,
+    FxHashMap<LightId, NodeIndex>,
+) {
     let mut net = Graph::with_capacity(MAX_NODE_ID, const { MAX_NODE_ID * 4 });
     let mut nodes = FxHashMap::with_capacity_and_hasher(MAX_NODE_ID, Default::default());
     for line in input.lines() {
@@ -118,9 +128,9 @@ pub fn part2(input: &str) -> String {
         .unwrap();
     positions.insert(corner, (0, 0));
     let mut head = corner;
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
-    let size = size as i32;
+    let mut x: i16 = 0;
+    let mut y: i16 = 0;
+    let size = size as i16;
     for _ in 0..graph.node_count() - 1 {
         let next = graph
             .neighbors(head)
