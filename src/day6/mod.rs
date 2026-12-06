@@ -10,7 +10,7 @@ type LightId = u16;
 const MAX_NODE_ID: usize = 3000; // Probably 2026, but eh.
 
 struct Delta4Graph {
-    adjacencies: Vec<Option<SVec<LightId, 4>>>,
+    adjacencies: Vec<Option<SVec<LightId, 4, u8>>>,
     node_count: usize,
 }
 
@@ -30,7 +30,7 @@ impl Delta4Graph {
         }
     }
 
-    fn neighbors(&self, idx: LightId) -> &SVec<LightId, 4> {
+    fn neighbors(&self, idx: LightId) -> &SVec<LightId, 4, u8> {
         self.adjacencies[idx as usize]
             .as_ref()
             .expect("node should exist")
