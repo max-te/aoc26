@@ -10,7 +10,7 @@ type LightId = u32;
 
 fn parse_graph(input: &str) -> (Graph<LightId, (), Undirected>, FxHashMap<u32, NodeIndex>) {
     let mut net = Graph::with_capacity(20_000, const { 20_000 * 4 });
-    let mut nodes = FxHashMap::default();
+    let mut nodes = FxHashMap::with_capacity_and_hasher(20_000, Default::default());
     for line in input.lines() {
         let Some((source, targets)) = line.split_once('-') else {
             break;
@@ -110,7 +110,7 @@ pub fn part1(input: &str) -> LightId {
 pub fn part2(input: &str) -> String {
     let (graph, nodes) = parse_graph(input);
     let size = graph.node_count().isqrt();
-    let mut positions = FxHashMap::default();
+    let mut positions = FxHashMap::with_capacity_and_hasher(graph.node_count(), Default::default());
     let corner = graph
         .node_indices()
         .find(|&node| graph.neighbors(node).count() == 2)
