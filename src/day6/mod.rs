@@ -162,10 +162,10 @@ pub fn part2(input: &str) -> String {
         } else {
             head
         };
-        let next = graph
+        let next = *graph
             .neighbors(head)
-            .into_iter()
-            .find(|&n| n != prev && graph.neighbors(n).len() <= 3)
+            .iter()
+            .find(|&&n| n != prev && graph.neighbors(n).len() <= 3)
             .unwrap();
         positions[next as usize] = Some((x, y));
         path.push(next);
@@ -186,17 +186,15 @@ pub fn part2(input: &str) -> String {
             }
         }
 
-        let head = *path.last().unwrap();
         let lookback = if y % 2 == 1 {
             (isize - x) * 2 - 1
         } else {
             x * 2 + 1
         } as usize;
-        let lookback_neighbors = graph.neighbors(path[path.len() - lookback]);
-        let next = graph
-            .neighbors(head)
-            .into_iter()
-            .find(|n| lookback_neighbors.contains(n) && positions[*n as usize].is_none())
+        let next = *graph
+            .neighbors(path[path.len() - lookback])
+            .iter()
+            .find(|&n| positions[*n as usize].is_none())
             .unwrap();
         positions[next as usize] = Some((x, y));
         path.push(next);
