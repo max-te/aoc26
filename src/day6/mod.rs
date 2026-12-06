@@ -2,7 +2,6 @@ use std::ops::{Add, Mul, Sub};
 
 use aoc_runner_derive::aoc;
 use num_traits::Zero;
-use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
 type LightId = u16;
@@ -143,12 +142,12 @@ pub fn part1(input: &str) -> LightId {
 pub fn part2(input: &str) -> String {
     let graph = parse_graph(input);
     let size = graph.node_count().isqrt();
-    let mut positions = FxHashMap::with_capacity_and_hasher(graph.node_count(), Default::default());
+    let mut positions = vec![None; MAX_NODE_ID];
     let corner = graph
         .nodes()
         .find(|&node| graph.neighbors(node).len() == 2)
         .unwrap();
-    positions.insert(corner, (0, 0));
+    positions[corner as usize] = Some((0, 0));
     let mut head = corner;
     let mut x: i16 = 0;
     let mut y: i16 = 0;
@@ -157,13 +156,13 @@ pub fn part2(input: &str) -> String {
         let next = graph
             .neighbors(head)
             .into_iter()
-            .filter(|n| !positions.contains_key(n))
+            .filter(|&n| !positions[n as usize].is_some())
             .min_by_key(|n| {
                 // Enforce snaking back and forth
                 if graph
                     .neighbors(*n)
                     .into_iter()
-                    .any(|x| positions.contains_key(&x) && x != head)
+                    .any(|x| positions[x as usize].is_some() && x != head)
                 {
                     0
                 } else {
@@ -185,17 +184,17 @@ pub fn part2(input: &str) -> String {
                 y += 1;
             }
         }
-        positions.insert(head, (x, y));
+        positions[head as usize] = Some((x, y));
     }
 
     let should_1 = Vec2(47.0, 30.0);
     let should_2 = Vec2(29.0, 59.0);
     let should_3 = Vec2(56.0, 35.0);
 
-    let pos_1 = positions.get(&1).unwrap();
-    let pos_2 = positions.get(&2).unwrap();
-    let pos_3 = positions.get(&3).unwrap();
-    let pos_2026 = positions.get(&2026).unwrap();
+    let pos_1 = positions[1].unwrap();
+    let pos_2 = positions[2].unwrap();
+    let pos_3 = positions[3].unwrap();
+    let pos_2026 = positions[2026].unwrap();
     /*
         a = pos_2 - pos_1
         b = pos_3 - pos_1
