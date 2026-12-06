@@ -163,9 +163,9 @@ pub fn part2(input: &str) -> String {
     positions[corner as usize] = Some((0, 0));
     let mut path = Vec::with_capacity(graph.node_count());
     path.push(corner);
-    let mut x: i16 = 0;
-    let mut y: i16 = 0;
-    let isize = size as i16;
+    let mut x: i8 = 0;
+    let mut y: i8 = 0;
+    let isize = size as i8;
     // Walk the first border
     for _ in 1..size {
         x += 1;
@@ -200,14 +200,15 @@ pub fn part2(input: &str) -> String {
         path.push(next);
     }
 
-    let should_1 = Vec2(47.0, 30.0);
-    let should_2 = Vec2(29.0, 59.0);
-    let should_3 = Vec2(56.0, 35.0);
-
-    let pos_1 = positions[1].unwrap();
-    let pos_2 = positions[2].unwrap();
-    let pos_3 = positions[3].unwrap();
+    // nodes are swapped vs puzzle definition for numeric stability
+    let pos_2 = positions[1].unwrap();
+    let pos_3 = positions[2].unwrap();
+    let pos_1 = positions[3].unwrap();
     let pos_2026 = positions[2026].unwrap();
+
+    let should_2 = Vec2(47.0, 30.0);
+    let should_3 = Vec2(29.0, 59.0);
+    let should_1 = Vec2(56.0, 35.0);
     /*
         a = pos_2 - pos_1
         b = pos_3 - pos_1
@@ -220,9 +221,9 @@ pub fn part2(input: &str) -> String {
         b' = (should_3 - should_1)
         should_2026 = should_1 + alpha * a' + beta * b'
     */
-    let a = Vec2((pos_2.0 - pos_1.0) as f64, (pos_2.1 - pos_1.1) as f64);
-    let b = Vec2((pos_3.0 - pos_1.0) as f64, (pos_3.1 - pos_1.1) as f64);
-    let v = Vec2((pos_2026.0 - pos_1.0) as f64, (pos_2026.1 - pos_1.1) as f64);
+    let a = Vec2((pos_2.0 - pos_1.0) as f32, (pos_2.1 - pos_1.1) as f32);
+    let b = Vec2((pos_3.0 - pos_1.0) as f32, (pos_3.1 - pos_1.1) as f32);
+    let v = Vec2((pos_2026.0 - pos_1.0) as f32, (pos_2026.1 - pos_1.1) as f32);
 
     let Vec2(alpha, beta) = solve_2x2(a, b, v);
 
@@ -235,7 +236,7 @@ pub fn part2(input: &str) -> String {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Vec2(f64, f64);
+struct Vec2(f32, f32);
 
 impl Add for Vec2 {
     type Output = Vec2;
@@ -253,10 +254,10 @@ impl Sub for Vec2 {
     }
 }
 
-impl Mul<f64> for Vec2 {
+impl Mul<f32> for Vec2 {
     type Output = Vec2;
 
-    fn mul(self, rhs: f64) -> Self::Output {
+    fn mul(self, rhs: f32) -> Self::Output {
         Vec2(self.0 * rhs, self.1 * rhs)
     }
 }
