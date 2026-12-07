@@ -109,20 +109,21 @@ pub fn part2(input: &str) -> String {
         })
         .collect::<Vec<_>>();
 
-    #[allow(unused_mut)]
     let mut problem = ProblemVariables::new();
     let mut nodes = FxHashMap::default();
 
     macro_rules! get_vars {
         ($node:tt) => {
             *nodes.entry($node).or_insert_with(|| {
-                let v = problem.add_vector(variable().name($node).min(0), 2);
-                (v[0], v[1])
+                (
+                    problem.add(variable().min(0)),
+                    problem.add(variable().min(0)),
+                )
             })
         };
     }
 
-    let mut constraints = Vec::new();
+    let mut constraints = Vec::with_capacity(lines.len());
     for (node, instruction) in lines {
         let node_var = get_vars!(node);
         match instruction {
