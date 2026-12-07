@@ -100,6 +100,10 @@ D is between E and B
 
 #[aoc(day7, part2)]
 pub fn part2(input: &str) -> String {
+    part2_inner(input, "X")
+}
+
+fn part2_inner(input: &str, target: &str) -> String {
     let lines = input
         .lines()
         .map(|line| {
@@ -144,7 +148,7 @@ pub fn part2(input: &str) -> String {
             }
         }
     }
-    let x_vars = get_vars!("X");
+    let x_vars = get_vars!(target);
     let result = problem
         .minimise(x_vars.0 + x_vars.1)
         .using(microlp)
@@ -154,4 +158,24 @@ pub fn part2(input: &str) -> String {
     let x_x = result.value(x_vars.0);
     let x_y = result.value(x_vars.1);
     format!("{x_x},{x_y}")
+}
+
+#[test]
+fn part2_exapmle() {
+    assert_eq!(
+        part2_inner(
+            "\
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+",
+            "SHOVEL"
+        ),
+        "10185,13797"
+    );
 }
