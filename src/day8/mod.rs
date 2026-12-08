@@ -92,17 +92,10 @@ fn generation_index(advance: usize) -> usize {
 
 #[test]
 fn test_generation_index() {
-    assert_eq!(generation_index(1), 1);
-    assert_eq!(generation_index(2), 2);
-    assert_eq!(generation_index(3), 2);
-    assert_eq!(generation_index(4), 3);
-    assert_eq!(generation_index(5), 3);
-    assert_eq!(generation_index(6), 3);
-    assert_eq!(generation_index(7), 4);
-    assert_eq!(generation_index(8), 4);
-    assert_eq!(generation_index(9), 4);
-    assert_eq!(generation_index(10), 4);
-    assert_eq!(generation_index(11), 5);
+    assert_eq!(
+        (1..12).map(generation_index).collect::<Vec<_>>(),
+        [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5]
+    );
 }
 
 fn generation_offset(advance: usize) -> usize {
@@ -112,17 +105,10 @@ fn generation_offset(advance: usize) -> usize {
 }
 #[test]
 fn test_generation_offset() {
-    assert_eq!(generation_offset(1), 0);
-    assert_eq!(generation_offset(2), 1);
-    assert_eq!(generation_offset(3), 0);
-    assert_eq!(generation_offset(4), 2);
-    assert_eq!(generation_offset(5), 1);
-    assert_eq!(generation_offset(6), 0);
-    assert_eq!(generation_offset(7), 3);
-    assert_eq!(generation_offset(8), 2);
-    assert_eq!(generation_offset(9), 1);
-    assert_eq!(generation_offset(10), 0);
-    assert_eq!(generation_offset(11), 4);
+    assert_eq!(
+        (1..12).map(generation_offset).collect::<Vec<_>>(),
+        [0, 1, 0, 2, 1, 0, 3, 2, 1, 0, 4]
+    );
 }
 
 fn origin_position(advance: usize) -> usize {
@@ -134,16 +120,10 @@ fn origin_position(advance: usize) -> usize {
 
 #[test]
 fn test_origin_position() {
-    assert_eq!(origin_position(1), 0);
-    assert_eq!(origin_position(2), 2);
-    assert_eq!(origin_position(3), 1);
-    assert_eq!(origin_position(4), 4);
-    assert_eq!(origin_position(5), 3);
-    assert_eq!(origin_position(6), 2);
-    assert_eq!(origin_position(7), 6);
-    assert_eq!(origin_position(8), 5);
-    assert_eq!(origin_position(9), 4);
-    assert_eq!(origin_position(10), 3);
+    assert_eq!(
+        (1..12).map(origin_position).collect::<Vec<_>>(),
+        [0, 2, 1, 4, 3, 2, 6, 5, 4, 3, 8]
+    );
 }
 
 #[test]
