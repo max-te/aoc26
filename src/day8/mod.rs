@@ -1,28 +1,16 @@
 use aoc_runner_derive::aoc;
 
+use crate::util::parse_initial_digits_unsigned;
+
 fn parse_input(input: &str) -> (&[u8], usize, usize) {
-    let mut lines = input.lines();
-    let seed = lines
-        .next()
-        .unwrap()
-        .strip_prefix("Seed: ")
-        .unwrap()
-        .as_bytes();
-    let start = lines
-        .next()
-        .unwrap()
-        .strip_prefix("Password start: ")
-        .unwrap()
-        .parse::<usize>()
-        .unwrap()
-        - 1;
-    let length = lines
-        .next()
-        .unwrap()
-        .strip_prefix("Password length: ")
-        .unwrap()
-        .parse::<usize>()
-        .unwrap();
+    let input = input.as_bytes();
+    let (first, rest) = input.split_once(|&x| x == b'\n').unwrap();
+    let seed = &first["Seed: ".len()..];
+    let rest = &rest["Password start: ".len()..];
+    let (start, start_digits) = parse_initial_digits_unsigned::<usize>(rest);
+    let start = start - 1;
+    let rest = &rest[start_digits + "\nPassword length: ".len()..];
+    let (length, _) = parse_initial_digits_unsigned(rest);
     (seed, start, length)
 }
 
@@ -79,7 +67,7 @@ Password length: 8"
 fn seed_index_at_position(seed_length: usize, mut position: usize) -> usize {
     while position >= seed_length {
         let next = origin_position(position + 1 - seed_length); // FIXME: origin_position switches counting base
-        assert!(next < position, "{next} < {position}, {seed_length}");
+        debug_assert!(next < position, "{next} < {position}, {seed_length}");
         position = next;
     }
     position
