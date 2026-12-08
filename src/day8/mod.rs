@@ -74,7 +74,9 @@ fn seed_index_at_position(seed_length: usize, mut position: usize) -> usize {
 }
 
 fn generation_index(advance: usize) -> usize {
-    ((advance * 2_00_00 + 25_00).isqrt() + 49) / 100
+    ((advance * 2) as f64 + 0.25).sqrt().next_down().round() as usize
+
+    // ((advance * 2_00_00 + 25_00).isqrt() + 49) / 100
     // sufficiently accurate approximation of
     // (((advance * 2) as f64 + 0.25).sqrt() - 0.5).ceil() as usize
 }
