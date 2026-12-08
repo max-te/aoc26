@@ -86,16 +86,28 @@ fn seed_index_at_position(seed_length: usize, mut position: usize) -> usize {
 }
 
 fn generation_index(advance: usize) -> usize {
-    // want: advance.isqrt(...)
-    (((advance * 2) as f64 + 0.25).sqrt() - 0.5).ceil() as usize
+    ((advance * 2_00_00 + 25_00).isqrt() + 49) / 100
+    // sufficiently accurate approximation of
+    // (((advance * 2) as f64 + 0.25).sqrt() - 0.5).ceil() as usize
 }
 
 #[test]
 fn test_generation_index() {
     assert_eq!(
-        (1..12).map(generation_index).collect::<Vec<_>>(),
-        [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5]
+        (1..=32).map(generation_index).collect::<Vec<_>>(),
+        [
+            1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 8,
+            8, 8, 8
+        ]
     );
+
+    for i in 0..1000 {
+        assert_eq!(
+            generation_index(i),
+            (((i * 2) as f64 + 0.25).sqrt() - 0.5).ceil() as usize,
+            "@{i}"
+        );
+    }
 }
 
 fn generation_offset(advance: usize) -> usize {
