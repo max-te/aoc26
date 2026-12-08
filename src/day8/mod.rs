@@ -110,22 +110,33 @@ fn test_generation_index() {
     }
 }
 
-fn generation_offset(advance: usize) -> usize {
+fn generation_index_offset(advance: usize) -> (usize, usize) {
     let generation = generation_index(advance);
     let base = generation * (generation + 1) / 2;
-    base - advance
+    (generation, base - advance)
 }
 #[test]
 fn test_generation_offset() {
     assert_eq!(
-        (1..12).map(generation_offset).collect::<Vec<_>>(),
-        [0, 1, 0, 2, 1, 0, 3, 2, 1, 0, 4]
+        (1..12).map(generation_index_offset).collect::<Vec<_>>(),
+        [
+            (1, 0),
+            (2, 1),
+            (2, 0),
+            (3, 2),
+            (3, 1),
+            (3, 0),
+            (4, 3),
+            (4, 2),
+            (4, 1),
+            (4, 0),
+            (5, 4)
+        ]
     );
 }
 
 fn origin_position(advance: usize) -> usize {
-    let generation = generation_index(advance);
-    let offset = generation_offset(advance);
+    let (generation, offset) = generation_index_offset(advance);
     let base = generation - 1;
     base + offset
 }
