@@ -8,7 +8,6 @@ fn parse_input(input: &str) -> (&[u8], usize, usize) {
     let seed = &first["Seed: ".len()..];
     let rest = &rest["Password start: ".len()..];
     let (start, start_digits) = parse_initial_digits_unsigned::<usize>(rest);
-    let start = start - 1;
     let rest = &rest[start_digits + "\nPassword length: ".len()..];
     let (length, _) = parse_initial_digits_unsigned(rest);
     (seed, start, length)
@@ -65,12 +64,12 @@ Password length: 8"
 }
 
 fn seed_index_at_position(seed_length: usize, mut position: usize) -> usize {
-    while position >= seed_length {
-        let next = origin_position(position + 1 - seed_length); // FIXME: origin_position switches counting base
+    while position > seed_length {
+        let next = origin_position(position - seed_length); // FIXME: origin_position switches counting base
         debug_assert!(next < position, "{next} < {position}, {seed_length}");
         position = next;
     }
-    position
+    position - 1
 }
 
 fn generation_index(advance: usize) -> usize {
@@ -127,21 +126,20 @@ fn test_generation_offset() {
 
 fn origin_position(advance: usize) -> usize {
     let (generation, offset) = generation_index_offset(advance);
-    let base = generation - 1;
-    base + offset
+    generation + offset
 }
 
 #[test]
 fn test_origin_position() {
     assert_eq!(
         (1..12).map(origin_position).collect::<Vec<_>>(),
-        [0, 2, 1, 4, 3, 2, 6, 5, 4, 3, 8]
+        [1, 3, 2, 5, 4, 3, 7, 6, 5, 4, 9]
     );
 }
 
 #[test]
 fn test_seed_index_at_position() {
-    assert_eq!(seed_index_at_position(5, 3), 3);
-    assert_eq!(seed_index_at_position(5, 5), 0);
-    assert_eq!(seed_index_at_position(5, 59), 3); // the "d" at the start of the example password
+    assert_eq!(seed_index_at_position(5, 4), 3);
+    assert_eq!(seed_index_at_position(5, 6), 0);
+    assert_eq!(seed_index_at_position(5, 60), 3); // the "d" at the start of the example password
 }
