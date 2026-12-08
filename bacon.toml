@@ -5,12 +5,19 @@ command = [
 allow_warnings = true
 need_stdout = true
 on_change_strategy = "kill_then_restart"
+kill = ["sh", "-c", "pkill -KILL -P \"$0\"; kill -KILL \"$0\""]
+
+[jobs.test]
+command = ["cargo", "test"]
+need_stdout = true
+kill = ["sh", "-c", "pkill -KILL -P \"$0\"; kill -KILL \"$0\""]
 
 [jobs.aoc]
 command = ["cargo", "aoc"]
 allow_warnings = true
 need_stdout = true
 on_change_strategy = "kill_then_restart"
+kill = ["sh", "-c", "pkill -KILL -P \"$0\"; kill -KILL \"$0\""]
 
 [keybindings]
 b = "job:bench"
