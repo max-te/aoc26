@@ -24,7 +24,7 @@ pub fn part1(input: &str) -> String {
         result.push(seed[i]);
     }
 
-    str::from_utf8(&result).unwrap().to_owned()
+    String::from_utf8(result).unwrap()
 }
 
 #[test]
@@ -49,7 +49,7 @@ pub fn part2(input: &str) -> String {
         result.push(seed[i]);
     }
 
-    str::from_utf8(&result).unwrap().to_owned()
+    String::from_utf8(result).unwrap()
 }
 
 #[test]
