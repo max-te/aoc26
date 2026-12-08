@@ -13,9 +13,10 @@ pub fn parse_initial_digits<
     let mut len = 0;
     let mut res: N = N::ZERO;
     let mut negative = false;
-    for &digit in digits {
+    for (i, &digit) in digits.iter().enumerate() {
         match digit {
-            b'-' => negative = true,
+            b'-' if i == 0 => negative = true,
+            b'+' if i == 0 => continue,
             b'0'..=b'9' => {
                 let digit_value = N::from(digit - b'0');
                 res.mul_add_assign(ten, digit_value);
