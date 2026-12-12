@@ -100,16 +100,16 @@ macro_rules! not_w {
     };
 }
 
-#[derive(Debug)]
-struct Grid<'i> {
-    data: &'i mut [u8],
+#[derive(Debug, Clone)]
+struct Grid {
+    data: Vec<u8>,
     width: isize,
     height: isize,
     stride: isize,
 }
 
-impl<'i> Grid<'i> {
-    fn from(input: &'i mut [u8]) -> Self {
+impl Grid {
+    fn from(input: Vec<u8>) -> Self {
         let line_length = input.iter().position(|&byte| byte == b'\n').unwrap() as isize;
         let height = input.len() as isize / line_length;
         let stride = line_length + 1;
@@ -149,11 +149,48 @@ impl<'i> Grid<'i> {
         }
         cost
     }
+
+    fn fill(&mut self) {
+        let mut did_progress = true;
+        while did_progress {
+            did_progress = false;
+            for y in 0..self.width {
+                for x in 0..self.height {
+                    let center = self.get_at(x, y);
+                    if center == Some(Tile::Damaged) {
+                        let n = self.get_at(x, y - 1).unwrap_or(Tile::Obstruction);
+                        let s = self.get_at(x, y + 1).unwrap_or(Tile::Obstruction);
+                        let w = self.get_at(x - 1, y).unwrap_or(Tile::Obstruction);
+                        let e = self.get_at(x + 1, y).unwrap_or(Tile::Obstruction);
+
+                        if let Some(forced) = match (n, s, w, e) {
+                            (any_s!(), any_n!(), _, _) => Some(Tile::NS),
+                            (any_s!(), _, any_e!(), _) => Some(Tile::NW),
+                            (any_s!(), _, _, any_w!()) => Some(Tile::NE),
+                            (_, any_n!(), any_e!(), _) => Some(Tile::SW),
+                            (_, any_n!(), _, any_w!()) => Some(Tile::SE),
+                            (_, _, any_e!(), any_w!()) => Some(Tile::EW),
+                            (not_s!(), not_n!(), _, _) => Some(Tile::EW),
+                            (not_s!(), _, not_e!(), _) => Some(Tile::SE),
+                            (not_s!(), _, _, not_w!()) => Some(Tile::SW),
+                            (_, not_n!(), not_e!(), _) => Some(Tile::NE),
+                            (_, not_n!(), _, not_w!()) => Some(Tile::NW),
+                            (_, _, not_e!(), not_w!()) => Some(Tile::NS),
+                            _ => None,
+                        } {
+                            self.set_at(x, y, forced);
+                            did_progress = true;
+                        };
+                    }
+                }
+            }
+        }
+    }
 }
 
-impl<'i> Display for Grid<'i> {
+impl Display for Grid {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let as_str = str::from_utf8(self.data).unwrap();
+        let as_str = str::from_utf8(&self.data).unwrap();
         for _ in 0..self.width {
             f.write_char('-')?;
         }
@@ -169,44 +206,9 @@ impl<'i> Display for Grid<'i> {
 
 #[aoc(day9, part1)]
 pub fn part1(input: &str) -> usize {
-    let mut data = input.as_bytes().to_vec();
-    let mut grid = Grid::from(&mut data);
-    let mut did_progress = true;
-    while did_progress {
-        // eprintln!("{grid}");
-        did_progress = false;
-        for y in 0..grid.width {
-            for x in 0..grid.height {
-                let center = grid.get_at(x, y);
-                if center == Some(Tile::Damaged) {
-                    let n = grid.get_at(x, y - 1).unwrap_or(Tile::Obstruction);
-                    let s = grid.get_at(x, y + 1).unwrap_or(Tile::Obstruction);
-                    let w = grid.get_at(x - 1, y).unwrap_or(Tile::Obstruction);
-                    let e = grid.get_at(x + 1, y).unwrap_or(Tile::Obstruction);
-
-                    if let Some(forced) = match (n, s, w, e) {
-                        (any_s!(), any_n!(), _, _) => Some(Tile::NS),
-                        (any_s!(), _, any_e!(), _) => Some(Tile::NW),
-                        (any_s!(), _, _, any_w!()) => Some(Tile::NE),
-                        (_, any_n!(), any_e!(), _) => Some(Tile::SW),
-                        (_, any_n!(), _, any_w!()) => Some(Tile::SE),
-                        (_, _, any_e!(), any_w!()) => Some(Tile::EW),
-                        (not_s!(), not_n!(), _, _) => Some(Tile::EW),
-                        (not_s!(), _, not_e!(), _) => Some(Tile::SE),
-                        (not_s!(), _, _, not_w!()) => Some(Tile::SW),
-                        (_, not_n!(), not_e!(), _) => Some(Tile::NE),
-                        (_, not_n!(), _, not_w!()) => Some(Tile::NW),
-                        (_, _, not_e!(), not_w!()) => Some(Tile::NS),
-                        _ => None,
-                    } {
-                        grid.set_at(x, y, forced);
-                        did_progress = true;
-                    };
-                }
-            }
-        }
-    }
-
+    let data = input.as_bytes().to_vec();
+    let mut grid = Grid::from(data);
+    grid.fill();
     grid.get_cost()
 }
 
