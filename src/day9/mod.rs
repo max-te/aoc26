@@ -176,7 +176,7 @@ struct Grid {
 impl Grid {
     fn from(input: Vec<u8>) -> Self {
         let line_length = input.iter().position(|&byte| byte == b'\n').unwrap() as isize;
-        let height = input.len() as isize / line_length;
+        let height = input.len() as isize / (line_length + 1);
         let stride = line_length + 1;
         let trace_count = input.iter().filter(|&&b| b != b'\n' && b != b'#').count();
 
