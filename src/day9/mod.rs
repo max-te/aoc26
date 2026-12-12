@@ -1,6 +1,7 @@
 use std::fmt::{Display, Write};
 
 use aoc_runner_derive::aoc;
+use num_traits::Euclid;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Tile {
@@ -39,6 +40,19 @@ impl Tile {
             Self::NW => b'J',
             Self::SE => b'F',
             Self::SW => b'7',
+        }
+    }
+
+    fn display_char(self) -> char {
+        match self {
+            Self::Damaged => '░',
+            Self::Obstruction => '𜱃',
+            Self::EW => '─',
+            Self::NS => '│',
+            Self::NE => '└',
+            Self::NW => '┘',
+            Self::SE => '┌',
+            Self::SW => '┐',
         }
     }
 
@@ -186,19 +200,32 @@ impl Grid {
             }
         }
     }
+
+    fn find_damaged(&self) -> Option<(isize, isize)> {
+        self.data
+            .iter()
+            .position(|&x| x == b'.')
+            .map(|pos| pos.div_rem_euclid(&(self.stride as usize)))
+            .map(|(y, x)| (x as isize, y as isize))
+    }
+
+    fn allowed_at(&self, x: isize, y: isize) {
+        todo!("{x}:{y}")
+    }
 }
 
 impl Display for Grid {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let as_str = str::from_utf8(&self.data).unwrap();
         for _ in 0..self.width {
-            f.write_char('-')?;
+            f.write_char('▁')?;
         }
         f.write_char('\n')?;
-        f.write_str(as_str)?;
+        for x in self.data.iter() {
+            f.write_char(Tile::parse(*x).map(Tile::display_char).unwrap_or('\n'))?;
+        }
         f.write_char('\n')?;
         for _ in 0..self.width {
-            f.write_char('-')?;
+            f.write_char('▔')?;
         }
         f.write_char('\n')
     }
@@ -241,5 +268,36 @@ L...#...-.
 .........."
         ),
         1853455
+    );
+}
+
+#[aoc(day9, part2)]
+pub fn part2(input: &str) -> usize {
+    let data = input.as_bytes().to_vec();
+    let mut grid = Grid::from(data);
+    grid.fill();
+    eprintln!("{grid}");
+    if let Some(pos) = grid.find_damaged() {
+        grid.set_at(pos.0, pos.1, Tile::SE);
+        dbg!(&pos);
+        eprintln!("{grid}");
+    }
+
+    grid.get_cost()
+}
+
+#[test]
+fn part2_example() {
+    assert_eq!(
+        part2(
+            "\
+...#..
+......
+F...F.
+L..7..
+......
+...#.."
+        ),
+        662985
     );
 }
